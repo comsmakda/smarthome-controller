@@ -3,152 +3,164 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kontrol Lampu Rumah</title>
+<title>Smart Home COM SMKN 2 Pinrang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/dist/tabler-icons.min.css">
 <style>
   :root{
-    --bg: #0a1128;
-    --bg-panel: #101c3d;
-    --bg-card: #142449;
-    --wall: #a9d4e8;
-    --wall-soft: rgba(169,212,232,0.35);
-    --amber: #ffb454;
-    --amber-soft: rgba(255,180,84,0.22);
-    --text-primary: #eef4fa;
-    --text-muted: #7c93b8;
-    --teal: #4fd1c5;
-    --red: #ff6b6b;
-    --radius-lg: 20px;
+    --primary: #0e7490;
+    --primary-dark: #0b5563;
+    --primary-tint: #e6f4f6;
+    --bg: #f4f8f9;
+    --surface: #ffffff;
+    --border: #e3e9eb;
+    --text-primary: #14232b;
+    --text-secondary: #64798a;
+    --amber: #f59e0b;
+    --amber-tint: #fef3e2;
+    --danger: #dc2626;
+    --danger-tint: #fdeceb;
+    --radius-lg: 18px;
     --radius-md: 14px;
   }
   *{ box-sizing: border-box; }
   html,body{ margin:0; padding:0; }
   body{
-    font-family: 'Inter', sans-serif;
-    background:
-      linear-gradient(rgba(10,17,40,0.94), rgba(10,17,40,0.98)),
-      repeating-linear-gradient(0deg, rgba(169,212,232,0.05) 0 1px, transparent 1px 34px),
-      repeating-linear-gradient(90deg, rgba(169,212,232,0.05) 0 1px, transparent 1px 34px);
-    background-color: var(--bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
     color: var(--text-primary);
-    padding: 28px 18px 60px;
+    padding: 24px 16px 48px;
     min-height: 100vh;
   }
-  .wrap{ max-width: 960px; margin: 0 auto; }
+  .wrap{ max-width: 980px; margin: 0 auto; }
 
-  header{ text-align:center; margin-bottom: 22px; }
-  h1{
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: clamp(1.4rem, 4vw, 1.85rem);
-    margin: 0 0 6px;
-    letter-spacing: -0.01em;
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 16px; flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 18px;
   }
-  .subtitle{
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-muted);
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .logo{ width:44px; height:44px; border-radius:10px; object-fit:cover; border:1px solid var(--border); }
+  .logo-fallback{
+    width:44px; height:44px; border-radius:10px; background: var(--primary-tint);
+    color: var(--primary); display:none; align-items:center; justify-content:center; font-size:22px;
   }
+  h1{ font-size: clamp(1.05rem, 2.6vw, 1.3rem); font-weight:700; margin:0; line-height:1.25; }
+  .subtitle{ font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
 
-  .status-row{
-    display:flex; justify-content:center; align-items:center; gap:8px;
-    margin: 14px auto 0; max-width: 340px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: var(--bg-panel);
-    border: 1px solid rgba(169,212,232,0.12);
+  .status-pill{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size: 12.5px; font-weight:600;
+    padding: 7px 14px; border-radius: 999px;
+    white-space: nowrap;
   }
   .status-dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .status-connecting{ background: var(--amber-tint); color:#92610a; }
   .status-connecting .status-dot{ background: var(--amber); animation: pulse 1.4s ease-in-out infinite; }
-  .status-on .status-dot{ background: var(--teal); }
-  .status-off .status-dot{ background: var(--red); }
-  .status-connecting{ color: var(--amber); }
-  .status-on{ color: var(--teal); }
-  .status-off{ color: var(--red); }
-  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+  .status-on{ background: var(--primary-tint); color: var(--primary-dark); }
+  .status-on .status-dot{ background: var(--primary); }
+  .status-off{ background: var(--danger-tint); color: var(--danger); }
+  .status-off .status-dot{ background: var(--danger); }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
 
   .summary{
-    text-align:center; margin: 14px 0 26px;
-    font-size: 13px; color: var(--text-muted);
+    text-align:center; margin: 4px 0 18px;
+    font-size: 13.5px; color: var(--text-secondary);
   }
-  .summary strong{ color: var(--amber); font-weight:600; }
+  .summary strong{ color: var(--primary-dark); font-weight:700; }
 
-  .dashboard{ display:grid; grid-template-columns: 1fr; gap: 20px; }
+  .dashboard{ display:grid; grid-template-columns: 1fr; gap: 16px; }
   @media (min-width: 760px){
     .dashboard{ grid-template-columns: 1.15fr 0.85fr; align-items: start; }
   }
 
   .panel{
-    background: var(--bg-panel);
-    border: 1px solid rgba(169,212,232,0.1);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 18px;
   }
   .panel-title{
-    font-family:'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin: 0 0 12px;
+    display:flex; align-items:center; gap:8px;
+    font-size: 13px; font-weight:600;
+    color: var(--text-secondary);
+    margin: 0 0 14px;
   }
+  .panel-title i{ font-size:16px; color: var(--primary); }
 
   .plan-svg{ width:100%; height:auto; display:block; }
   .room-fill{ transition: fill 0.25s ease, opacity 0.25s ease; }
   .room-hit{ cursor:pointer; }
-  .room-hit:focus-visible .room-outline{ outline:none; stroke: var(--amber); stroke-width:3; }
-  .room-label{ font-family:'Inter', sans-serif; font-weight:500; fill: var(--text-primary); }
-  .room-sub{ font-family:'JetBrains Mono', monospace; fill: var(--text-muted); }
+  .room-hit:hover .room-fill{ opacity: 0.16; }
+  .room-hit.lit:hover .room-fill{ opacity: 0.55; }
+  .room-hit:focus-visible .room-outline{ outline:none; stroke: var(--primary); stroke-width:2.5; }
+  .room-label{ font-family:'Plus Jakarta Sans', sans-serif; font-weight:600; fill: var(--text-primary); }
+  .room-sub{ font-family:'Plus Jakarta Sans', sans-serif; fill: var(--text-secondary); }
   .bulb-ray{ opacity:0; transition: opacity 0.25s ease; }
   .lit .bulb-ray{ opacity:1; }
   .bulb-body{ transition: fill 0.25s ease; }
 
   .legend{
-    display:flex; gap:18px; justify-content:center; flex-wrap:wrap;
-    margin-top: 12px; font-size: 12px; color: var(--text-muted);
+    display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+    margin-top: 12px; font-size: 12px; color: var(--text-secondary);
   }
   .legend span{ display:inline-flex; align-items:center; gap:6px; }
-  .legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .legend i.dot{ width:10px; height:10px; border-radius:3px; display:inline-block; }
   .i-on{ background: var(--amber); }
-  .i-off{ background: rgba(169,212,232,0.25); border:1px solid var(--wall-soft); }
+  .i-off{ background: #fff; border:1.5px solid #cfd8dc; }
 
   .room-list{ display:flex; flex-direction:column; gap:10px; }
   .card{
-    background: var(--bg-card);
+    background: var(--surface);
     border-radius: var(--radius-md);
-    padding: 14px 16px;
+    padding: 12px 14px;
     display:flex; justify-content:space-between; align-items:center;
-    border: 1px solid rgba(169,212,232,0.08);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s ease, background 0.2s ease;
   }
-  .card-info{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .card-name{ font-size:14px; font-weight:500; }
+  .card.lit{ border-color: #f4d9a3; background: var(--amber-tint); }
+  .card-info{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .card-icon{
+    width:34px; height:34px; border-radius:9px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background: #eef2f4; color: var(--text-secondary); font-size:17px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .card.lit .card-icon{ background: var(--amber); color:#fff; }
+  .card-text{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .card-name{ font-size:14px; font-weight:600; }
   .card-topic{
-    font-family:'JetBrains Mono', monospace;
-    font-size: 10px; color: var(--text-muted);
+    font-size: 11px; color: var(--text-secondary);
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
 
   .toggle{
     appearance:none; border:none; cursor:pointer;
-    width:46px; height:26px; border-radius:999px;
-    background:#3a4568; position:relative; flex-shrink:0;
+    width:44px; height:25px; border-radius:999px;
+    background:#d7dee1; position:relative; flex-shrink:0;
     transition: background 0.2s ease;
   }
   .toggle::after{
-    content:''; position:absolute; top:3px; left:3px;
+    content:''; position:absolute; top:2.5px; left:2.5px;
     width:20px; height:20px; border-radius:50%;
-    background:#fff; transition: transform 0.2s ease;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.18);
+    transition: transform 0.2s ease;
   }
   .toggle.on{ background: var(--amber); }
-  .toggle.on::after{ transform: translateX(20px); }
+  .toggle.on::after{ transform: translateX(19px); }
   .toggle:disabled{ opacity:0.4; cursor:not-allowed; }
-  .toggle:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+  .toggle:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+
+  footer{
+    text-align:center; margin-top: 26px;
+    font-size: 12px; color: var(--text-secondary);
+  }
 
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
@@ -157,46 +169,54 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Kontrol Lampu Rumah</h1>
-    <div class="subtitle">Smart Home Miniatur &middot; ESP32 &middot; MQTT</div>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" alt="Logo COM SMKN 2 Pinrang"
+        src="https://comsmkn2pinrang.my.id/uploads/photos/org_logo_1786017780_6fa92fca.png"
+        onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+      <div id="logoFallback" class="logo-fallback"><i class="ti ti-bulb"></i></div>
+      <div>
+        <h1>Smart Home COM SMKN 2 Pinrang</h1>
+        <div class="subtitle">Simulasi kontrol lampu &middot; ESP32 + MQTT</div>
+      </div>
+    </div>
+    <div id="statusRow" class="status-pill status-connecting">
+      <span class="status-dot"></span>
+      <span id="statusText">Menghubungkan ke broker...</span>
+    </div>
   </header>
 
-  <div id="statusRow" class="status-row status-connecting">
-    <span class="status-dot"></span>
-    <span id="statusText">Menghubungkan ke broker...</span>
-  </div>
   <div id="summary" class="summary"></div>
 
   <div class="dashboard">
     <section class="panel">
-      <p class="panel-title">Denah rumah</p>
+      <p class="panel-title"><i class="ti ti-layout-2"></i>Denah rumah</p>
       <svg id="planSvg" class="plan-svg" viewBox="0 0 440 320" role="img" aria-label="Denah rumah dengan status lampu tiap ruangan">
-        <line x1="30" y1="30" x2="410" y2="30" stroke="var(--wall)" stroke-width="4"/>
-        <line x1="30" y1="30" x2="30" y2="290" stroke="var(--wall)" stroke-width="4"/>
-        <line x1="410" y1="30" x2="410" y2="290" stroke="var(--wall)" stroke-width="4"/>
-        <line x1="30" y1="290" x2="410" y2="290" stroke="var(--wall-soft)" stroke-width="3" stroke-dasharray="7 6"/>
+        <line x1="30" y1="30" x2="410" y2="30" stroke="#33475a" stroke-width="3.5"/>
+        <line x1="30" y1="30" x2="30" y2="290" stroke="#33475a" stroke-width="3.5"/>
+        <line x1="410" y1="30" x2="410" y2="290" stroke="#33475a" stroke-width="3.5"/>
+        <line x1="30" y1="290" x2="410" y2="290" stroke="#a6b4bd" stroke-width="2.5" stroke-dasharray="7 6"/>
 
-        <line x1="220" y1="30" x2="220" y2="130" stroke="var(--wall)" stroke-width="3"/>
-        <line x1="30" y1="130" x2="100" y2="130" stroke="var(--wall)" stroke-width="3"/>
-        <line x1="140" y1="130" x2="300" y2="130" stroke="var(--wall)" stroke-width="3"/>
-        <line x1="340" y1="130" x2="410" y2="130" stroke="var(--wall)" stroke-width="3"/>
-        <line x1="270" y1="130" x2="270" y2="165" stroke="var(--wall)" stroke-width="3"/>
-        <line x1="270" y1="200" x2="270" y2="230" stroke="var(--wall)" stroke-width="3"/>
-        <line x1="30" y1="230" x2="190" y2="230" stroke="var(--wall)" stroke-width="3"/>
-        <line x1="240" y1="230" x2="410" y2="230" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="220" y1="30" x2="220" y2="130" stroke="#33475a" stroke-width="2.5"/>
+        <line x1="30" y1="130" x2="100" y2="130" stroke="#33475a" stroke-width="2.5"/>
+        <line x1="140" y1="130" x2="300" y2="130" stroke="#33475a" stroke-width="2.5"/>
+        <line x1="340" y1="130" x2="410" y2="130" stroke="#33475a" stroke-width="2.5"/>
+        <line x1="270" y1="130" x2="270" y2="165" stroke="#33475a" stroke-width="2.5"/>
+        <line x1="270" y1="200" x2="270" y2="230" stroke="#33475a" stroke-width="2.5"/>
+        <line x1="30" y1="230" x2="190" y2="230" stroke="#33475a" stroke-width="2.5"/>
+        <line x1="240" y1="230" x2="410" y2="230" stroke="#33475a" stroke-width="2.5"/>
 
-        <path d="M 100 130 A 40 40 0 0 1 140 130" fill="none" stroke="var(--wall-soft)" stroke-width="1.3" stroke-dasharray="3 4"/>
-        <path d="M 300 130 A 40 40 0 0 0 340 130" fill="none" stroke="var(--wall-soft)" stroke-width="1.3" stroke-dasharray="3 4"/>
-        <path d="M 190 230 A 50 50 0 0 1 240 230" fill="none" stroke="var(--wall-soft)" stroke-width="1.3" stroke-dasharray="3 4"/>
+        <path d="M 100 130 A 40 40 0 0 1 140 130" fill="none" stroke="#a6b4bd" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <path d="M 300 130 A 40 40 0 0 0 340 130" fill="none" stroke="#a6b4bd" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <path d="M 190 230 A 50 50 0 0 1 240 230" fill="none" stroke="#a6b4bd" stroke-width="1.2" stroke-dasharray="3 4"/>
 
-        <g stroke="var(--wall-soft)" stroke-width="2">
+        <g stroke="#a6b4bd" stroke-width="2">
           <line x1="185" y1="278" x2="200" y2="278"/>
           <line x1="205" y1="282" x2="220" y2="282"/>
           <line x1="225" y1="286" x2="240" y2="286"/>
         </g>
 
-        <g transform="translate(388,48)" stroke="var(--wall-soft)" fill="none">
+        <g transform="translate(388,48)" stroke="#a6b4bd" fill="none">
           <circle r="12" stroke-width="1"/>
           <line x1="0" y1="-12" x2="0" y2="12" stroke-width="0.8"/>
           <line x1="-12" y1="0" x2="12" y2="0" stroke-width="0.8"/>
@@ -205,10 +225,10 @@
 
         <g id="room-2" class="room-hit" tabindex="0" role="button" aria-label="Kamar 1">
           <rect class="room-outline" x="34" y="34" width="182" height="92" rx="6" fill="none" stroke="transparent"/>
-          <rect class="room-fill" x="34" y="34" width="182" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <rect class="room-fill" x="34" y="34" width="182" height="92" rx="6" fill="#f59e0b" opacity="0.06"/>
           <g transform="translate(48,50)">
-            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
-            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+            <circle class="bulb-body" r="5" fill="#b7c2c9"/>
+            <g class="bulb-ray" stroke="#f59e0b" stroke-width="1.4">
               <line x1="0" y1="-9" x2="0" y2="-13"/>
               <line x1="7" y1="-6" x2="10" y2="-9"/>
               <line x1="-7" y1="-6" x2="-10" y2="-9"/>
@@ -220,10 +240,10 @@
 
         <g id="room-3" class="room-hit" tabindex="0" role="button" aria-label="Kamar 2">
           <rect class="room-outline" x="224" y="34" width="182" height="92" rx="6" fill="none" stroke="transparent"/>
-          <rect class="room-fill" x="224" y="34" width="182" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <rect class="room-fill" x="224" y="34" width="182" height="92" rx="6" fill="#f59e0b" opacity="0.06"/>
           <g transform="translate(238,50)">
-            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
-            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+            <circle class="bulb-body" r="5" fill="#b7c2c9"/>
+            <g class="bulb-ray" stroke="#f59e0b" stroke-width="1.4">
               <line x1="0" y1="-9" x2="0" y2="-13"/>
               <line x1="7" y1="-6" x2="10" y2="-9"/>
               <line x1="-7" y1="-6" x2="-10" y2="-9"/>
@@ -235,10 +255,10 @@
 
         <g id="room-0" class="room-hit" tabindex="0" role="button" aria-label="Ruang Tamu">
           <rect class="room-outline" x="34" y="134" width="232" height="92" rx="6" fill="none" stroke="transparent"/>
-          <rect class="room-fill" x="34" y="134" width="232" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <rect class="room-fill" x="34" y="134" width="232" height="92" rx="6" fill="#f59e0b" opacity="0.06"/>
           <g transform="translate(48,150)">
-            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
-            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+            <circle class="bulb-body" r="5" fill="#b7c2c9"/>
+            <g class="bulb-ray" stroke="#f59e0b" stroke-width="1.4">
               <line x1="0" y1="-9" x2="0" y2="-13"/>
               <line x1="7" y1="-6" x2="10" y2="-9"/>
               <line x1="-7" y1="-6" x2="-10" y2="-9"/>
@@ -250,10 +270,10 @@
 
         <g id="room-1" class="room-hit" tabindex="0" role="button" aria-label="Dapur">
           <rect class="room-outline" x="274" y="134" width="132" height="92" rx="6" fill="none" stroke="transparent"/>
-          <rect class="room-fill" x="274" y="134" width="132" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <rect class="room-fill" x="274" y="134" width="132" height="92" rx="6" fill="#f59e0b" opacity="0.06"/>
           <g transform="translate(288,150)">
-            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
-            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+            <circle class="bulb-body" r="5" fill="#b7c2c9"/>
+            <g class="bulb-ray" stroke="#f59e0b" stroke-width="1.4">
               <line x1="0" y1="-9" x2="0" y2="-13"/>
               <line x1="7" y1="-6" x2="10" y2="-9"/>
               <line x1="-7" y1="-6" x2="-10" y2="-9"/>
@@ -265,10 +285,10 @@
 
         <g id="room-4" class="room-hit" tabindex="0" role="button" aria-label="Teras">
           <rect class="room-outline" x="34" y="234" width="372" height="52" rx="6" fill="none" stroke="transparent"/>
-          <rect class="room-fill" x="34" y="234" width="372" height="52" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <rect class="room-fill" x="34" y="234" width="372" height="52" rx="6" fill="#f59e0b" opacity="0.06"/>
           <g transform="translate(48,250)">
-            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
-            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+            <circle class="bulb-body" r="5" fill="#b7c2c9"/>
+            <g class="bulb-ray" stroke="#f59e0b" stroke-width="1.4">
               <line x1="0" y1="-9" x2="0" y2="-13"/>
               <line x1="7" y1="-6" x2="10" y2="-9"/>
               <line x1="-7" y1="-6" x2="-10" y2="-9"/>
@@ -280,21 +300,25 @@
       </svg>
 
       <div class="legend">
-        <span><i class="i-on"></i>Nyala</span>
-        <span><i class="i-off"></i>Mati</span>
+        <span><i class="dot i-on"></i>Nyala</span>
+        <span><i class="dot i-off"></i>Mati</span>
         <span>Ketuk ruangan untuk mengganti status</span>
       </div>
     </section>
 
     <section class="panel">
-      <p class="panel-title">Semua ruangan</p>
+      <p class="panel-title"><i class="ti ti-list-details"></i>Semua ruangan</p>
       <div id="roomList" class="room-list"></div>
     </section>
   </div>
+
+  <footer>&copy; <span id="year"></span> COM SMKN 2 Pinrang &middot; Dibuat oleh Ikhsan Pratama</footer>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
 const socket = io();
 let mqttConnected = false;
 let everConnected = false;
@@ -310,10 +334,13 @@ const topics = {
 function render(state) {
   const list = document.getElementById('roomList');
   list.innerHTML = state.map(s => `
-    <div class="card">
+    <div class="card ${s.on ? 'lit' : ''}">
       <div class="card-info">
-        <span class="card-name">${s.nama}</span>
-        <span class="card-topic">${topics[s.id] || ''}</span>
+        <div class="card-icon"><i class="ti ti-bulb"></i></div>
+        <div class="card-text">
+          <span class="card-name">${s.nama}</span>
+          <span class="card-topic">${topics[s.id] || ''}</span>
+        </div>
       </div>
       <button class="toggle ${s.on ? 'on' : ''}" ${mqttConnected ? '' : 'disabled'}
         aria-pressed="${s.on}" aria-label="Nyalakan atau matikan ${s.nama}"
@@ -326,8 +353,8 @@ function render(state) {
     if (!room) return;
     room.classList.toggle('lit', s.on);
     const fill = room.querySelector('.room-fill');
-    fill.setAttribute('opacity', s.on ? '0.5' : '0.08');
-    room.querySelector('.bulb-body').setAttribute('fill', s.on ? 'var(--amber)' : 'var(--text-muted)');
+    fill.setAttribute('opacity', s.on ? '0.5' : '0.06');
+    room.querySelector('.bulb-body').setAttribute('fill', s.on ? '#f59e0b' : '#b7c2c9');
   });
 
   const onCount = state.filter(s => s.on).length;
@@ -339,14 +366,14 @@ function renderBadge() {
   const row = document.getElementById('statusRow');
   const text = document.getElementById('statusText');
   if (!everConnected) {
-    row.className = 'status-row status-connecting';
+    row.className = 'status-pill status-connecting';
     text.textContent = 'Menghubungkan ke broker...';
   } else if (mqttConnected) {
-    row.className = 'status-row status-on';
+    row.className = 'status-pill status-on';
     text.textContent = 'Terhubung ke broker MQTT';
   } else {
-    row.className = 'status-row status-off';
-    text.textContent = 'Broker MQTT terputus, menunggu koneksi...';
+    row.className = 'status-pill status-off';
+    text.textContent = 'Broker MQTT terputus';
   }
 }
 
