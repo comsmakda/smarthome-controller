@@ -191,7 +191,7 @@
   <div class="dashboard">
     <section class="panel">
       <p class="panel-title"><i class="ti ti-layout-2"></i>Denah rumah</p>
-      <svg id="planSvg" class="plan-svg" viewBox="0 0 440 320" role="img" aria-label="Denah rumah dengan status lampu tiap ruangan">
+      <svg id="planSvg" class="plan-svg" viewBox="0 0 440 360" role="img" aria-label="Denah rumah dengan status lampu tiap ruangan">
         <line x1="30" y1="30" x2="410" y2="30" stroke="#33475a" stroke-width="3.5"/>
         <line x1="30" y1="30" x2="30" y2="290" stroke="#33475a" stroke-width="3.5"/>
         <line x1="410" y1="30" x2="410" y2="290" stroke="#33475a" stroke-width="3.5"/>
@@ -297,6 +297,21 @@
           <text x="48" y="258" class="room-label" font-size="13">Teras</text>
           <text x="130" y="258" class="room-sub" font-size="9">rumah/teras</text>
         </g>
+
+        <g id="room-5" class="room-hit" tabindex="0" role="button" aria-label="Ruang Tamu 2">
+          <rect class="room-outline" x="34" y="298" width="372" height="52" rx="6" fill="none" stroke="transparent"/>
+          <rect class="room-fill" x="34" y="298" width="372" height="52" rx="6" fill="#f59e0b" opacity="0.06"/>
+          <g transform="translate(48,314)">
+            <circle class="bulb-body" r="5" fill="#b7c2c9"/>
+            <g class="bulb-ray" stroke="#f59e0b" stroke-width="1.4">
+              <line x1="0" y1="-9" x2="0" y2="-13"/>
+              <line x1="7" y1="-6" x2="10" y2="-9"/>
+              <line x1="-7" y1="-6" x2="-10" y2="-9"/>
+            </g>
+          </g>
+          <text x="48" y="322" class="room-label" font-size="13">Ruang Tamu 2</text>
+          <text x="160" y="322" class="room-sub" font-size="9">rumah/ruangtamu2</text>
+        </g>
       </svg>
 
       <div class="legend">
@@ -328,7 +343,8 @@ const topics = {
   1: 'rumah/dapur/cmd',
   2: 'rumah/kamar1/cmd',
   3: 'rumah/kamar2/cmd',
-  4: 'rumah/teras/cmd'
+  4: 'rumah/teras/cmd',
+  5: 'rumah/ruangtamu2/cmd'
 };
 
 function render(state) {

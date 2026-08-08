@@ -15,7 +15,8 @@ const lampu = [
   { id: 1, nama: 'Dapur', cmd: 'rumah/dapur/cmd', status: 'rumah/dapur/status' },
   { id: 2, nama: 'Kamar 1', cmd: 'rumah/kamar1/cmd', status: 'rumah/kamar1/status' },
   { id: 3, nama: 'Kamar 2', cmd: 'rumah/kamar2/cmd', status: 'rumah/kamar2/status' },
-  { id: 4, nama: 'Teras', cmd: 'rumah/teras/cmd', status: 'rumah/teras/status' }
+  { id: 4, nama: 'Teras', cmd: 'rumah/teras/cmd', status: 'rumah/teras/status' },
+  { id: 5, nama: 'Ruang Tamu 2', cmd: 'rumah/ruangtamu2/cmd', status: 'rumah/ruangtamu2/status' }
 ];
 
 let state = lampu.map(l => ({ id: l.id, nama: l.nama, on: false }));
