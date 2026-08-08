@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Home Controller</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #1a1a2e;
+    color: #fff;
+    padding: 24px 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; }
+  .subtitle { text-align: center; font-size: 13px; color: #8888aa; margin-bottom: 20px; }
+  .mqtt-badge {
+    display: block;
+    text-align: center;
+    font-size: 12px;
+    padding: 6px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .mqtt-on { background: #1e3a2f; color: #4caf50; }
+  .mqtt-off { background: #3a1e1e; color: #ff5252; }
+  .card {
+    background: #16213e;
+    padding: 16px 18px;
+    margin: 10px 0;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nama { font-size: 15px; font-weight: 500; }
+  .btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 24px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .on { background: #4caf50; color: #fff; }
+  .off { background: #40405c; color: #ccc; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<h1>Kontrol Lampu Rumah</h1>
+<div class="subtitle">Smart Home Miniatur &middot; ESP32 + MQTT</div>
+<div id="mqttBadge" class="mqtt-badge mqtt-off">Menghubungkan ke broker...</div>
+<div id="list"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let mqttConnected = false;
+
+function render(state) {
+  document.getElementById('list').innerHTML = state.map(s => `
+    <div class="card">
+      <span class="nama">${s.nama}</span>
+      <button class="btn ${s.on ? 'on' : 'off'}" ${mqttConnected ? '' : 'disabled'} onclick="toggle(${s.id})">
+        ${s.on ? 'NYALA' : 'MATI'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function renderBadge() {
+  const badge = document.getElementById('mqttBadge');
+  if (mqttConnected) {
+    badge.textContent = 'Terhubung ke broker MQTT';
+    badge.className = 'mqtt-badge mqtt-on';
+  } else {
+    badge.textContent = 'Broker MQTT terputus, menunggu koneksi...';
+    badge.className = 'mqtt-badge mqtt-off';
+  }
+}
+
+function toggle(id) {
+  fetch('/api/toggle/' + id, { method: 'POST' }).catch(() => {});
+}
+
+socket.on('state', render);
+socket.on('mqtt_status', (status) => {
+  mqttConnected = status;
+  renderBadge();
+  fetch('/api/state').then(r => r.json()).then(d => render(d.state));
+});
+
+fetch('/api/state').then(r => r.json()).then(d => {
+  mqttConnected = d.mqttConnected;
+  renderBadge();
+  render(d.state);
+});
+</script>
+</body>
+</html>
