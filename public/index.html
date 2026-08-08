@@ -3,83 +3,350 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Home Controller</title>
+<title>Kontrol Lampu Rumah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #1a1a2e;
-    color: #fff;
-    padding: 24px 16px;
-    max-width: 480px;
-    margin: 0 auto;
+  :root{
+    --bg: #0a1128;
+    --bg-panel: #101c3d;
+    --bg-card: #142449;
+    --wall: #a9d4e8;
+    --wall-soft: rgba(169,212,232,0.35);
+    --amber: #ffb454;
+    --amber-soft: rgba(255,180,84,0.22);
+    --text-primary: #eef4fa;
+    --text-muted: #7c93b8;
+    --teal: #4fd1c5;
+    --red: #ff6b6b;
+    --radius-lg: 20px;
+    --radius-md: 14px;
   }
-  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; }
-  .subtitle { text-align: center; font-size: 13px; color: #8888aa; margin-bottom: 20px; }
-  .mqtt-badge {
-    display: block;
-    text-align: center;
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: 'Inter', sans-serif;
+    background:
+      linear-gradient(rgba(10,17,40,0.94), rgba(10,17,40,0.98)),
+      repeating-linear-gradient(0deg, rgba(169,212,232,0.05) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, rgba(169,212,232,0.05) 0 1px, transparent 1px 34px);
+    background-color: var(--bg);
+    color: var(--text-primary);
+    padding: 28px 18px 60px;
+    min-height: 100vh;
+  }
+  .wrap{ max-width: 960px; margin: 0 auto; }
+
+  header{ text-align:center; margin-bottom: 22px; }
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 4vw, 1.85rem);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .subtitle{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .status-row{
+    display:flex; justify-content:center; align-items:center; gap:8px;
+    margin: 14px auto 0; max-width: 340px;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
-    padding: 6px;
-    border-radius: 8px;
-    margin-bottom: 16px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-panel);
+    border: 1px solid rgba(169,212,232,0.12);
   }
-  .mqtt-on { background: #1e3a2f; color: #4caf50; }
-  .mqtt-off { background: #3a1e1e; color: #ff5252; }
-  .card {
-    background: #16213e;
-    padding: 16px 18px;
-    margin: 10px 0;
-    border-radius: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .status-dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .status-connecting .status-dot{ background: var(--amber); animation: pulse 1.4s ease-in-out infinite; }
+  .status-on .status-dot{ background: var(--teal); }
+  .status-off .status-dot{ background: var(--red); }
+  .status-connecting{ color: var(--amber); }
+  .status-on{ color: var(--teal); }
+  .status-off{ color: var(--red); }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+
+  .summary{
+    text-align:center; margin: 14px 0 26px;
+    font-size: 13px; color: var(--text-muted);
   }
-  .nama { font-size: 15px; font-weight: 500; }
-  .btn {
-    padding: 10px 22px;
-    border: none;
-    border-radius: 24px;
-    font-weight: bold;
-    font-size: 13px;
-    cursor: pointer;
-    transition: background 0.15s;
+  .summary strong{ color: var(--amber); font-weight:600; }
+
+  .dashboard{ display:grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 760px){
+    .dashboard{ grid-template-columns: 1.15fr 0.85fr; align-items: start; }
   }
-  .on { background: #4caf50; color: #fff; }
-  .off { background: #40405c; color: #ccc; }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .panel{
+    background: var(--bg-panel);
+    border: 1px solid rgba(169,212,232,0.1);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+  }
+  .panel-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 12px;
+  }
+
+  .plan-svg{ width:100%; height:auto; display:block; }
+  .room-fill{ transition: fill 0.25s ease, opacity 0.25s ease; }
+  .room-hit{ cursor:pointer; }
+  .room-hit:focus-visible .room-outline{ outline:none; stroke: var(--amber); stroke-width:3; }
+  .room-label{ font-family:'Inter', sans-serif; font-weight:500; fill: var(--text-primary); }
+  .room-sub{ font-family:'JetBrains Mono', monospace; fill: var(--text-muted); }
+  .bulb-ray{ opacity:0; transition: opacity 0.25s ease; }
+  .lit .bulb-ray{ opacity:1; }
+  .bulb-body{ transition: fill 0.25s ease; }
+
+  .legend{
+    display:flex; gap:18px; justify-content:center; flex-wrap:wrap;
+    margin-top: 12px; font-size: 12px; color: var(--text-muted);
+  }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .i-on{ background: var(--amber); }
+  .i-off{ background: rgba(169,212,232,0.25); border:1px solid var(--wall-soft); }
+
+  .room-list{ display:flex; flex-direction:column; gap:10px; }
+  .card{
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display:flex; justify-content:space-between; align-items:center;
+    border: 1px solid rgba(169,212,232,0.08);
+  }
+  .card-info{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .card-name{ font-size:14px; font-weight:500; }
+  .card-topic{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--text-muted);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  .toggle{
+    appearance:none; border:none; cursor:pointer;
+    width:46px; height:26px; border-radius:999px;
+    background:#3a4568; position:relative; flex-shrink:0;
+    transition: background 0.2s ease;
+  }
+  .toggle::after{
+    content:''; position:absolute; top:3px; left:3px;
+    width:20px; height:20px; border-radius:50%;
+    background:#fff; transition: transform 0.2s ease;
+  }
+  .toggle.on{ background: var(--amber); }
+  .toggle.on::after{ transform: translateX(20px); }
+  .toggle:disabled{ opacity:0.4; cursor:not-allowed; }
+  .toggle:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
 </style>
 </head>
 <body>
-<h1>Kontrol Lampu Rumah</h1>
-<div class="subtitle">Smart Home Miniatur &middot; ESP32 + MQTT</div>
-<div id="mqttBadge" class="mqtt-badge mqtt-off">Menghubungkan ke broker...</div>
-<div id="list"></div>
+<div class="wrap">
+  <header>
+    <h1>Kontrol Lampu Rumah</h1>
+    <div class="subtitle">Smart Home Miniatur &middot; ESP32 &middot; MQTT</div>
+  </header>
+
+  <div id="statusRow" class="status-row status-connecting">
+    <span class="status-dot"></span>
+    <span id="statusText">Menghubungkan ke broker...</span>
+  </div>
+  <div id="summary" class="summary"></div>
+
+  <div class="dashboard">
+    <section class="panel">
+      <p class="panel-title">Denah rumah</p>
+      <svg id="planSvg" class="plan-svg" viewBox="0 0 440 320" role="img" aria-label="Denah rumah dengan status lampu tiap ruangan">
+        <line x1="30" y1="30" x2="410" y2="30" stroke="var(--wall)" stroke-width="4"/>
+        <line x1="30" y1="30" x2="30" y2="290" stroke="var(--wall)" stroke-width="4"/>
+        <line x1="410" y1="30" x2="410" y2="290" stroke="var(--wall)" stroke-width="4"/>
+        <line x1="30" y1="290" x2="410" y2="290" stroke="var(--wall-soft)" stroke-width="3" stroke-dasharray="7 6"/>
+
+        <line x1="220" y1="30" x2="220" y2="130" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="30" y1="130" x2="100" y2="130" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="140" y1="130" x2="300" y2="130" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="340" y1="130" x2="410" y2="130" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="270" y1="130" x2="270" y2="165" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="270" y1="200" x2="270" y2="230" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="30" y1="230" x2="190" y2="230" stroke="var(--wall)" stroke-width="3"/>
+        <line x1="240" y1="230" x2="410" y2="230" stroke="var(--wall)" stroke-width="3"/>
+
+        <path d="M 100 130 A 40 40 0 0 1 140 130" fill="none" stroke="var(--wall-soft)" stroke-width="1.3" stroke-dasharray="3 4"/>
+        <path d="M 300 130 A 40 40 0 0 0 340 130" fill="none" stroke="var(--wall-soft)" stroke-width="1.3" stroke-dasharray="3 4"/>
+        <path d="M 190 230 A 50 50 0 0 1 240 230" fill="none" stroke="var(--wall-soft)" stroke-width="1.3" stroke-dasharray="3 4"/>
+
+        <g stroke="var(--wall-soft)" stroke-width="2">
+          <line x1="185" y1="278" x2="200" y2="278"/>
+          <line x1="205" y1="282" x2="220" y2="282"/>
+          <line x1="225" y1="286" x2="240" y2="286"/>
+        </g>
+
+        <g transform="translate(388,48)" stroke="var(--wall-soft)" fill="none">
+          <circle r="12" stroke-width="1"/>
+          <line x1="0" y1="-12" x2="0" y2="12" stroke-width="0.8"/>
+          <line x1="-12" y1="0" x2="12" y2="0" stroke-width="0.8"/>
+        </g>
+        <text x="388" y="32" text-anchor="middle" class="room-sub" font-size="9">U</text>
+
+        <g id="room-2" class="room-hit" tabindex="0" role="button" aria-label="Kamar 1">
+          <rect class="room-outline" x="34" y="34" width="182" height="92" rx="6" fill="none" stroke="transparent"/>
+          <rect class="room-fill" x="34" y="34" width="182" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <g transform="translate(48,50)">
+            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
+            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+              <line x1="0" y1="-9" x2="0" y2="-13"/>
+              <line x1="7" y1="-6" x2="10" y2="-9"/>
+              <line x1="-7" y1="-6" x2="-10" y2="-9"/>
+            </g>
+          </g>
+          <text x="48" y="78" class="room-label" font-size="13">Kamar 1</text>
+          <text x="48" y="94" class="room-sub" font-size="9">rumah/kamar1</text>
+        </g>
+
+        <g id="room-3" class="room-hit" tabindex="0" role="button" aria-label="Kamar 2">
+          <rect class="room-outline" x="224" y="34" width="182" height="92" rx="6" fill="none" stroke="transparent"/>
+          <rect class="room-fill" x="224" y="34" width="182" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <g transform="translate(238,50)">
+            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
+            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+              <line x1="0" y1="-9" x2="0" y2="-13"/>
+              <line x1="7" y1="-6" x2="10" y2="-9"/>
+              <line x1="-7" y1="-6" x2="-10" y2="-9"/>
+            </g>
+          </g>
+          <text x="238" y="78" class="room-label" font-size="13">Kamar 2</text>
+          <text x="238" y="94" class="room-sub" font-size="9">rumah/kamar2</text>
+        </g>
+
+        <g id="room-0" class="room-hit" tabindex="0" role="button" aria-label="Ruang Tamu">
+          <rect class="room-outline" x="34" y="134" width="232" height="92" rx="6" fill="none" stroke="transparent"/>
+          <rect class="room-fill" x="34" y="134" width="232" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <g transform="translate(48,150)">
+            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
+            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+              <line x1="0" y1="-9" x2="0" y2="-13"/>
+              <line x1="7" y1="-6" x2="10" y2="-9"/>
+              <line x1="-7" y1="-6" x2="-10" y2="-9"/>
+            </g>
+          </g>
+          <text x="48" y="178" class="room-label" font-size="13">Ruang Tamu</text>
+          <text x="48" y="194" class="room-sub" font-size="9">rumah/ruangtamu</text>
+        </g>
+
+        <g id="room-1" class="room-hit" tabindex="0" role="button" aria-label="Dapur">
+          <rect class="room-outline" x="274" y="134" width="132" height="92" rx="6" fill="none" stroke="transparent"/>
+          <rect class="room-fill" x="274" y="134" width="132" height="92" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <g transform="translate(288,150)">
+            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
+            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+              <line x1="0" y1="-9" x2="0" y2="-13"/>
+              <line x1="7" y1="-6" x2="10" y2="-9"/>
+              <line x1="-7" y1="-6" x2="-10" y2="-9"/>
+            </g>
+          </g>
+          <text x="288" y="178" class="room-label" font-size="13">Dapur</text>
+          <text x="288" y="194" class="room-sub" font-size="9">rumah/dapur</text>
+        </g>
+
+        <g id="room-4" class="room-hit" tabindex="0" role="button" aria-label="Teras">
+          <rect class="room-outline" x="34" y="234" width="372" height="52" rx="6" fill="none" stroke="transparent"/>
+          <rect class="room-fill" x="34" y="234" width="372" height="52" rx="6" fill="var(--amber-soft)" opacity="0.08"/>
+          <g transform="translate(48,250)">
+            <circle class="bulb-body" r="5" fill="var(--text-muted)"/>
+            <g class="bulb-ray" stroke="var(--amber)" stroke-width="1.4">
+              <line x1="0" y1="-9" x2="0" y2="-13"/>
+              <line x1="7" y1="-6" x2="10" y2="-9"/>
+              <line x1="-7" y1="-6" x2="-10" y2="-9"/>
+            </g>
+          </g>
+          <text x="48" y="258" class="room-label" font-size="13">Teras</text>
+          <text x="130" y="258" class="room-sub" font-size="9">rumah/teras</text>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <span><i class="i-on"></i>Nyala</span>
+        <span><i class="i-off"></i>Mati</span>
+        <span>Ketuk ruangan untuk mengganti status</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="panel-title">Semua ruangan</p>
+      <div id="roomList" class="room-list"></div>
+    </section>
+  </div>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
 let mqttConnected = false;
+let everConnected = false;
+
+const topics = {
+  0: 'rumah/ruangtamu/cmd',
+  1: 'rumah/dapur/cmd',
+  2: 'rumah/kamar1/cmd',
+  3: 'rumah/kamar2/cmd',
+  4: 'rumah/teras/cmd'
+};
 
 function render(state) {
-  document.getElementById('list').innerHTML = state.map(s => `
+  const list = document.getElementById('roomList');
+  list.innerHTML = state.map(s => `
     <div class="card">
-      <span class="nama">${s.nama}</span>
-      <button class="btn ${s.on ? 'on' : 'off'}" ${mqttConnected ? '' : 'disabled'} onclick="toggle(${s.id})">
-        ${s.on ? 'NYALA' : 'MATI'}
-      </button>
+      <div class="card-info">
+        <span class="card-name">${s.nama}</span>
+        <span class="card-topic">${topics[s.id] || ''}</span>
+      </div>
+      <button class="toggle ${s.on ? 'on' : ''}" ${mqttConnected ? '' : 'disabled'}
+        aria-pressed="${s.on}" aria-label="Nyalakan atau matikan ${s.nama}"
+        onclick="toggle(${s.id})"></button>
     </div>
   `).join('');
+
+  state.forEach(s => {
+    const room = document.getElementById('room-' + s.id);
+    if (!room) return;
+    room.classList.toggle('lit', s.on);
+    const fill = room.querySelector('.room-fill');
+    fill.setAttribute('opacity', s.on ? '0.5' : '0.08');
+    room.querySelector('.bulb-body').setAttribute('fill', s.on ? 'var(--amber)' : 'var(--text-muted)');
+  });
+
+  const onCount = state.filter(s => s.on).length;
+  document.getElementById('summary').innerHTML =
+    `<strong>${onCount}</strong> dari ${state.length} lampu menyala`;
 }
 
 function renderBadge() {
-  const badge = document.getElementById('mqttBadge');
-  if (mqttConnected) {
-    badge.textContent = 'Terhubung ke broker MQTT';
-    badge.className = 'mqtt-badge mqtt-on';
+  const row = document.getElementById('statusRow');
+  const text = document.getElementById('statusText');
+  if (!everConnected) {
+    row.className = 'status-row status-connecting';
+    text.textContent = 'Menghubungkan ke broker...';
+  } else if (mqttConnected) {
+    row.className = 'status-row status-on';
+    text.textContent = 'Terhubung ke broker MQTT';
   } else {
-    badge.textContent = 'Broker MQTT terputus, menunggu koneksi...';
-    badge.className = 'mqtt-badge mqtt-off';
+    row.className = 'status-row status-off';
+    text.textContent = 'Broker MQTT terputus, menunggu koneksi...';
   }
 }
 
@@ -87,15 +354,30 @@ function toggle(id) {
   fetch('/api/toggle/' + id, { method: 'POST' }).catch(() => {});
 }
 
+document.getElementById('planSvg').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const room = e.target.closest('.room-hit');
+  if (!room) return;
+  e.preventDefault();
+  toggle(parseInt(room.id.replace('room-', ''), 10));
+});
+document.getElementById('planSvg').addEventListener('click', (e) => {
+  const room = e.target.closest('.room-hit');
+  if (!room || !mqttConnected) return;
+  toggle(parseInt(room.id.replace('room-', ''), 10));
+});
+
 socket.on('state', render);
 socket.on('mqtt_status', (status) => {
   mqttConnected = status;
+  everConnected = true;
   renderBadge();
   fetch('/api/state').then(r => r.json()).then(d => render(d.state));
 });
 
 fetch('/api/state').then(r => r.json()).then(d => {
   mqttConnected = d.mqttConnected;
+  everConnected = true;
   renderBadge();
   render(d.state);
 });
